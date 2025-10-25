@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 Countdown</title>
+    <!-- We're using Tailwind CSS for a beautiful, responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /*
+        This is a custom CSS variable to make the glow effect reusable.
+        You can change the color here to change the glow!
+        */
+        :root {
+            --glow-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /*
+        This makes our countdown numbers look like they are glowing.
+        It uses a drop-shadow filter to create the light effect.
+        */
+        .countdown-glow {
+            filter: drop-shadow(0 0 10px var(--glow-color)) drop-shadow(0 0 20px var(--glow-color));
+        }
+
+        /* This is for the subtle background animation */
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4">
+
+    <!-- The main container for the entire page content -->
+    <main class="w-full max-w-5xl text-center">
+
+        <!-- Main heading with a cool gradient text -->
+        <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold mb-4 drop-shadow-lg">
+            Countdown to 2026
+        </h1>
+
+        <!-- Subheading that explains the countdown -->
+        <p class="text-xl sm:text-2xl font-light text-slate-300 mb-12 drop-shadow-md">
+            The clock is ticking... Let's end the year with a bang!
+        </p>
+
+        <!-- The container for the countdown clock digits -->
+        <div id="countdown-container" class="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 lg:gap-12">
+            <!-- Each of these divs represents a part of the countdown (Days, Hours, etc.) -->
+            <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center shadow-2xl transition-all duration-300 transform hover:scale-105">
+                <span id="days" class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-2 countdown-glow">00</span>
+                <span class="text-sm sm:text-base font-medium uppercase text-slate-300">Days</span>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center shadow-2xl transition-all duration-300 transform hover:scale-105">
+                <span id="hours" class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-2 countdown-glow">00</span>
+                <span class="text-sm sm:text-base font-medium uppercase text-slate-300">Hours</span>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center shadow-2xl transition-all duration-300 transform hover:scale-105">
+                <span id="minutes" class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-2 countdown-glow">00</span>
+                <span class="text-sm sm:text-base font-medium uppercase text-slate-300">Minutes</span>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center shadow-2xl transition-all duration-300 transform hover:scale-105">
+                <span id="seconds" class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-2 countdown-glow">00</span>
+                <span class="text-sm sm:text-base font-medium uppercase text-slate-300">Seconds</span>
+            </div>
+        </div>
+
+        <!-- This is where the celebratory message will appear when the countdown is over -->
+        <div id="countdown-message" class="mt-12 text-3xl sm:text-4xl font-bold text-center hidden">
+            Happy New Year!
+        </div>
+        
+    </main>
+
+    <script>
+        // --- JavaScript for the Countdown Logic ---
+
+        // Get the elements where we will display the countdown numbers
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        const messageEl = document.getElementById('countdown-message');
+        const containerEl = document.getElementById('countdown-container');
+
+        // This is the target date and time. We're counting down to Jan 1, 2026, at midnight.
+        // It's important to use the full date string to avoid timezone issues.
+        const countdownDate = new Date('January 1, 2026 00:00:00').getTime();
+
+        // This function adds a leading zero if the number is less than 10.
+        function formatNumber(num) {
+            return num < 10 ? `0${num}` : num;
+        }
+
+        // This function updates the countdown clock every second.
+        function updateCountdown() {
+            // Get the current date and time
+            const now = new Date().getTime();
+            
+            // Find the distance between now and the countdown date
+            const distance = countdownDate - now;
+
+            // Check if the countdown has finished
+            if (distance <= 0) {
+                // If it's over, show the happy new year message
+                containerEl.classList.add('hidden');
+                messageEl.classList.remove('hidden');
+                // Stop the timer from running
+                clearInterval(countdownInterval);
+                return;
+            }
+
+            // Time calculations for days, hours, minutes and seconds
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Update the HTML elements with the new time
+            daysEl.innerText = formatNumber(days);
+            hoursEl.innerText = formatNumber(hours);
+            minutesEl.innerText = formatNumber(minutes);
+            secondsEl.innerText = formatNumber(seconds);
+        }
+
+        // Run the countdown function every 1 second
+        const countdownInterval = setInterval(updateCountdown, 1000);
+
+        // Run the function once when the page loads to avoid a 1-second delay
+        window.onload = updateCountdown;
+
+    </script>
+</body>
+</html>
